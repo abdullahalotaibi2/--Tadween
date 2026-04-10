@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تدوين | Tadween</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+    <div class="app-container glass-panel">
+        
+        <!-- Header / Header Bar -->
+        <header class="app-header">
+            <div class="brand">
+                <i data-lucide="pen-tool"></i>
+                <h1>تدوين | Tadween</h1>
+            </div>
+            
+            <div class="header-actions" style="display: flex; gap: 0.25rem;">
+                <button id="trashBtn" class="icon-btn" aria-label="Trash" title="Trash">
+                    <i data-lucide="trash-2"></i>
+                </button>
+                <button id="settingsBtn" class="icon-btn" aria-label="Settings">
+                    <i data-lucide="settings"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Browser-like Tabs -->
+        <div class="tabs-bar-container">
+            <div class="tabs-list" id="tabsList">
+                <!-- Tabs will be rendered here -->
+            </div>
+            <button id="newTabBtn" class="icon-btn new-tab-btn" aria-label="New Tab" title="New Tab">
+                <i data-lucide="plus"></i>
+            </button>
+        </div>
+
+        <!-- Editor Content Area -->
+        <main class="editor-area">
+            <!-- Toolbar -->
+            <div id="editorToolbar" class="editor-toolbar hidden">
+                <div class="toolbar-left"></div>
+                <div class="toolbar-right">
+                    <span id="reminderSummaryText" style="font-size: 0.8rem; color: var(--text-muted);"></span>
+                    <button id="toolbarReminderBtn" class="icon-btn" aria-label="Reminder" title="Reminder" style="padding: 0.4rem;">
+                        <i data-lucide="bell" id="toolbarReminderIcon" style="width: 18px; height: 18px;"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="mentionPopup" class="mention-popup hidden glass-panel">
+                <div class="mention-header" data-i18n="mention_header" style="padding: 0.5rem; font-size: 0.8rem; border-bottom: 1px solid var(--glass-border); color: var(--text-muted);">اربط بتدوينة:</div>
+                <div id="mentionList" style="display: flex; flex-direction: column;"></div>
+            </div>
+
+            <div id="editor" class="editor-content" contenteditable="true" aria-placeholder="اكتب تدوينتك هنا..."></div>
+            
+            <div id="emptyState" class="empty-state">
+                <i data-lucide="file-text"></i>
+                <p data-i18n="empty_state">لا توجد تدوينات مفتوحة. أضف تدوينة جديدة للبدء.</p>
+                <button id="emptyStateBtn" class="primary-btn">
+                    <i data-lucide="plus"></i>
+                    <span data-i18n="new_tadweena">تدوينة جديدة</span>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2 data-i18n="settings">الإعدادات</h2>
+                <button class="icon-btn close-modal"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-item">
+                    <label data-i18n="language">اللغة (Language)</label>
+                    <select id="langSelect" class="form-select">
+                        <option value="ar">العربية (Arabic)</option>
+                        <option value="en">English (الإنجليزية)</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label data-i18n="theme">المظهر (Theme)</label>
+                    <select id="themeSelect" class="form-select">
+                        <option value="dark">داكن (Dark)</option>
+                        <option value="light">فاتح (Light)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trash Modal -->
+    <div id="trashModal" class="modal hidden">
+        <div class="modal-content glass-panel" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2 data-i18n="trash">المحذوفات</h2>
+                <button class="icon-btn close-modal" id="closeTrashBtn"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; margin-bottom: 1rem;" data-i18n="trash_info">يتم الاحتفاظ بالتدوينات المحذوفة هنا لمدة 30 يوم قبل مسحها نهائياً.</p>
+                <div id="trashList" style="display: flex; flex-direction: column; gap: 0.5rem; max-height: 50vh; overflow-y: auto;">
+                    <!-- Trash items will be rendered here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reminder Modal -->
+    <div id="reminderModal" class="modal hidden">
+        <div class="modal-content glass-panel" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2 data-i18n="set_reminder">إعداد التنبيه</h2>
+                <button class="icon-btn close-modal" id="closeReminderBtn"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-item">
+                    <label data-i18n="priority">الأهمية (Priority)</label>
+                    <select id="prioritySelect" class="form-select">
+                        <option value="high" data-i18n="priority_high">مهم 🔴</option>
+                        <option value="medium" data-i18n="priority_medium">نص ونص 🟡</option>
+                        <option value="low" data-i18n="priority_low">غير مهم 🟢</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label data-i18n="date">التاريخ (Date)</label>
+                    <input type="date" id="reminderDate" class="form-select">
+                </div>
+                <div class="setting-item">
+                    <label data-i18n="time">الوقت (Time)</label>
+                    <input type="time" id="reminderTime" class="form-select">
+                </div>
+                
+                <div style="display:flex; gap:1rem; margin-top: 1rem;">
+                    <button id="saveReminderBtn" class="primary-btn" style="flex:1; justify-content:center;" data-i18n="save">حفظ</button>
+                    <button id="clearReminderBtn" class="primary-btn" style="justify-content:center; background: rgba(239, 68, 68, 0.1); color: #ef4444; box-shadow: none;" data-i18n="clear">مسح</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="js/store.js?v=2"></script>
+    <script src="js/tabs.js?v=2"></script>
+    <script src="js/ui.js?v=2"></script>
+    <script src="js/app.js?v=2"></script>
+</body>
+</html>
